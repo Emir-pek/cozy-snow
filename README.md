@@ -21,6 +21,10 @@
 
 **In the terminal**
 
+<p align="center">
+  <img src="assets/terminal.png" alt="Claude Code in Windows Terminal: three rows of snowflakes drifting down just above the prompt" width="100%">
+</p>
+
 - 🌨 **A snow band** just above the prompt: three rows of flakes (`·` `*` `❄`) drifting down slowly. It runs on the terminal's own frame clock, so it doesn't slow the session down. It pauses when the window is unfocused or when reduced motion is on, where your Claude Code reports those.
 - Press **Ctrl+X Ctrl+A** or the `[-]` beside the band to collapse it.
 
@@ -68,7 +72,7 @@ Want to tweak it? Snow density is `flakes(rand, 130)` and its two neighbors in `
 **Claude Code için sıcacık, karlı bir kulübe teması.** Çam ormanının kıyısında, penceresinden sıcak bir ışık sızan küçük bir kulübe. Ağaçlarda yanıp sönen yılbaşı ışıkları var ve sen çalışırken kar yağmaya devam ediyor.
 
 - **Masaüstü uygulamasında:** Sohbetin arkasında hafif piksel tarzında, hareketli bir karlı sahne var. Kar taneleri piksel kar tanesi şeklinde ve hepsi aynı boyutta. Ağaçlarda ve saçakta yavaşça yanıp sönen ışıklar var. Kırağı mavisi ve közün turuncusuyla renklendirilmiş bir tema, karlı mesaj balonları ve isteğe bağlı sesler (rüzgâr, çıtırdayan şömine) de var.
-- **Terminalde:** Yazı kutusunun üstünde, 3 satırlık bir şeritte yavaşça kar yağıyor. **Ctrl+X Ctrl+A** ile gizleyebilirsin.
+- **Terminalde** (yukarıdaki ekran görüntüsündeki gibi): Yazı kutusunun üstünde, 3 satırlık bir şeritte yavaşça kar yağıyor. **Ctrl+X Ctrl+A** ile gizleyebilirsin.
 
 Kurmak için bir Claude Code terminal oturumunda şunu yaz:
 

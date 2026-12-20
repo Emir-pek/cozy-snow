@@ -445,7 +445,8 @@ const SOUND: ThemeSound = {
     ask: { reverb: 0.2, layers: [{ wave: 'bell', notes: ['D6', 'A5'], step: 0.16, gain: 0.18, release: 1 }] },
     error: { layers: [{ wave: 'sine', notes: ['D4', 'Bb3'], step: 0.18, gain: 0.18, release: 0.6, filter: { type: 'lowpass', hz: 900 } }] },
     compact: { layers: [{ wave: 'pink', gain: 0.18, attack: 0.3, release: 1.2, filter: { type: 'bandpass', hz: 1800, to: 400 } }] },
-    click: { reverb: 0.3, layers: [{ wave: 'bell', notes: ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'], gain: 0.16, release: 1.6 }] },
+    // Five notes, kept short: newer builds cap a cue's total rendered audio at 32s.
+    click: { reverb: 0.25, layers: [{ wave: 'bell', notes: ['C5', 'E5', 'G5', 'A5', 'C6'], gain: 0.16, release: 1.1 }] },
   },
 }
 
@@ -500,17 +501,22 @@ export const register: Register = on => {
       $.ui.toast(unpainted)
     }
 
-    let set
-    try {
-      set = await $.theme.set(FULL)
-    } catch (error) {
-      // An older build that takes no sound or style: keep the colors and scene.
-      $.ui.log(`cozy-snow: ${String(error)}`)
-      set = await $.theme.set(PLAIN)
+    // Fall back step by step, so one refused part never costs the rest:
+    // everything, then without sound, then colors and scene alone.
+    // (The terminal draws no look at all; it gets the snow band instead.)
+    const { sound: _sound, ...SILENT } = FULL
+    let lastError: unknown
+    for (const args of [FULL, SILENT, PLAIN] as ThemeSetArgs[]) {
+      try {
+        await $.theme.set(args)
+        lastError = undefined
+        break
+      } catch (error) {
+        lastError = error
+      }
     }
-    if (!set.isDrawn) {
-      // The terminal draws no look; it gets the snow band instead.
-      $.ui.log(`cozy-snow: ${set.reason}`)
+    if (lastError !== undefined) {
+      $.ui.log(`cozy-snow: ${String(lastError)}`)
     }
 
     return next(e)
