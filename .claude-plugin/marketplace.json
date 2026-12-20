@@ -1,0 +1,11 @@
+{
+  "name": "cozy-snow",
+  "owner": { "name": "Emir-pek" },
+  "plugins": [
+    {
+      "name": "cozy-snow",
+      "source": "./",
+      "description": "A cozy snowy-cabin theme for Claude Code: falling pixel snow, Christmas lights, a warm lit window, and a snow band in the terminal."
+    }
+  ]
+}

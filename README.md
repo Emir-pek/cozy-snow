@@ -1,0 +1,85 @@
+# ❄ Cozy Snow
+
+**A cozy snowy-cabin theme for Claude Code.** A little log cabin sits at the edge of a pine wood. Its window glows warm, the trees are strung with twinkling Christmas lights, and the snow keeps falling while you work.
+
+<p align="center">
+  <img src="assets/scene-dark.svg" alt="Moonlit night: snow falling on a log cabin with a lit window, pines strung with Christmas lights and a snowman" width="49%">
+  <img src="assets/scene-light.svg" alt="Snowy morning: the same cabin and pines under an overcast sky" width="49%">
+</p>
+<p align="center"><sub>Dark mode: a moonlit night. Light mode: an overcast snowy morning.</sub></p>
+
+## What you get
+
+**In the Claude desktop app**
+
+- 🏔 **A live snowy scene** behind the conversation, drawn in a light pixel-art style: stepped mountains, a pine wood, a snowman in a red scarf, smoke rising from the chimney.
+- ❄ **Heavy, gentle snowfall.** Every flake is a small pixel snowflake, all the same size, falling in three layers at different speeds.
+- 🎄 **Christmas lights** in red, gold, green and blue on the pines and along the cabin's eaves. They twinkle slowly and never flash. Gold stars sit on top of the tallest trees.
+- 🎨 **Frost-and-ember colors.** Frosty blue-gray surfaces, a warm hearth-orange accent, cranberry for errors, pine green for success and honey for warnings. Both light and dark mode are covered.
+- 💬 **Cozy messages.** Your messages sit in a warm cocoa-cream bubble with fresh snow on top. Claude's replies sit on a frosted card, in a serif font.
+- 🔥 **Optional sound.** Press the speaker icon in the session's title bar for soft wind, a crackling fire and a wind chime now and then. Short sounds play too: a sleigh-bell-like chime when Claude finishes, a soft knock when you send, a tiny crackle on each tool call. Click the empty snowy scene to play a bell note.
+
+**In the terminal**
+
+- 🌨 **A snow band** just above the prompt: three rows of flakes (`·` `*` `❄`) drifting down slowly. It runs on the terminal's own frame clock, so it doesn't slow the session down. It pauses when the window is unfocused or when reduced motion is on, where your Claude Code reports those.
+- Press **Ctrl+X Ctrl+A** or the `[-]` beside the band to collapse it.
+
+Motion stays calm and slow throughout. If you've asked for reduced motion, the desktop scene is drawn still.
+
+## Install
+
+At the prompt of a Claude Code terminal session:
+
+```
+/plugin install cozy-snow --marketplace Emir-pek/cozy-snow
+```
+
+Answer `y` to add the marketplace, then press Enter to pick the user scope. The theme is active straight away, and in every session you start after that.
+
+From a shell:
+
+```
+claude plugin install cozy-snow --marketplace Emir-pek/cozy-snow
+```
+
+**In the Claude desktop app**, where `/plugin` doesn't run: click **+** next to the prompt box, choose **Plugins**, then **Add marketplace** with `Emir-pek/cozy-snow`, then **Add plugin**. A theme installed from a terminal at the user scope also shows in the desktop app's local sessions.
+
+You need a recent Claude Code that supports plugin hooks modules (mods). The full look (scene, message styles and sound) shows in the Claude desktop app. The terminal gets the snow band.
+
+## Uninstall
+
+Run `/plugin`, pick **cozy-snow** and uninstall it. The app's own look comes back in new sessions.
+
+## How it's built
+
+Cozy Snow is a Claude Code mod: a hooks module with no dependencies.
+
+| File | What it does |
+| --- | --- |
+| `hooks/register.tsx` | Sets the colors, message styles and sound with `$.theme.set`, and draws the snowy scene as an animated SVG for the `Backdrop`. It also places the terminal band above the prompt. |
+| `hooks/snow-band.tsx` | The terminal snow band: a small surface module with its own frame timer. |
+| `hooks/make-colors.js` | The helper that turns a few anchor colors into a full palette for the desktop app. |
+| `assets/` | Still previews of the scene for this README. |
+
+Want to tweak it? Snow density is `flakes(rand, 130)` and its two neighbors in `buildScene()`. The terminal band's density is `countFor()` in `snow-band.tsx`. Colors are in the `makeColors({ ... })` call at the top of `register.tsx`.
+
+## Türkçe
+
+**Claude Code için sıcacık, karlı bir kulübe teması.** Çam ormanının kıyısında, penceresinden sıcak bir ışık sızan küçük bir kulübe. Ağaçlarda yanıp sönen yılbaşı ışıkları var ve sen çalışırken kar yağmaya devam ediyor.
+
+- **Masaüstü uygulamasında:** Sohbetin arkasında hafif piksel tarzında, hareketli bir karlı sahne var. Kar taneleri piksel kar tanesi şeklinde ve hepsi aynı boyutta. Ağaçlarda ve saçakta yavaşça yanıp sönen ışıklar var. Kırağı mavisi ve közün turuncusuyla renklendirilmiş bir tema, karlı mesaj balonları ve isteğe bağlı sesler (rüzgâr, çıtırdayan şömine) de var.
+- **Terminalde:** Yazı kutusunun üstünde, 3 satırlık bir şeritte yavaşça kar yağıyor. **Ctrl+X Ctrl+A** ile gizleyebilirsin.
+
+Kurmak için bir Claude Code terminal oturumunda şunu yaz:
+
+```
+/plugin install cozy-snow --marketplace Emir-pek/cozy-snow
+```
+
+Çıkan soruya `y` ile cevap ver, ardından Enter'a bas.
+
+Masaüstü uygulamasında ise yazı kutusunun yanındaki **+** düğmesine tıkla, **Plugins** → **Add marketplace** yolunu izle, `Emir-pek/cozy-snow` yaz ve ardından **Add plugin**'e bas.
+
+## License
+
+[MIT](LICENSE)
