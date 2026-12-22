@@ -1,7 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
-import { ending, leftText, limitOf, resetText } from './limit'
+import { ending, languageOf, leftText, limitOf, resetText } from './limit'
 import { levelOf, mug } from './mug-art'
 
 const NOW = Date.parse('2026-12-22T12:00:00Z')
@@ -31,14 +31,29 @@ test('Turkish endings', () => {
   expect(said.join(' ')).toBe("65'i 40'ı 6'sı 100'ü 90'ı 72'si 33'ü 9'u 10'u 20'si 50'si 60'ı 70'i 80'i 1'i 4'ü")
 })
 
-test('texts, reset time and edges', () => {
+test('texts, reset time and edges, in both languages', () => {
   const l = limitOf(five(35), NOW)!
-  expect(leftText(l)).toBe("Limitin %65'i duruyor")
-  expect(resetText(l, NOW)).toBe('2 sa 10 dk sonra yeniden dolar')
+  expect(leftText(l, 'tr')).toBe("Limitin %65'i duruyor")
+  expect(resetText(l, NOW, 'tr')).toBe('2 sa 10 dk sonra yeniden dolar')
+  expect(leftText(l, 'en')).toBe('65% of your limit left')
+  expect(resetText(l, NOW, 'en')).toBe('Refills in 2 h 10 min')
   expect(limitOf(five(99.8), NOW)!.left).toBe(1)
-  expect(leftText(limitOf(five(100), NOW)!)).toBe('Limitin bitti')
-  expect(leftText(limitOf(five(90, '2026-12-22T11:00:00Z'), NOW)!)).toBe('Limitin yenilendi')
+  const over = limitOf(five(100), NOW)!
+  expect([leftText(over, 'tr'), leftText(over, 'en')].join()).toBe('Limitin bitti,Your limit is used up')
+  const full = limitOf(five(90, '2026-12-22T11:00:00Z'), NOW)!
+  expect([leftText(full, 'tr'), leftText(full, 'en')].join()).toBe('Limitin yenilendi,Your limit is full again')
   expect(limitOf([], NOW)).toBe(undefined)
+})
+
+test('the language: picked, then Claude\'s, then the place', () => {
+  expect(languageOf('English', 'turkish', 'Europe/Istanbul')).toBe('en')
+  expect(languageOf('Türkçe', 'english', 'Europe/Paris')).toBe('tr')
+  for (const set of ['turkish', 'Türkçe', 'tr']) expect(languageOf('auto', set, 'Europe/Paris')).toBe('tr')
+  expect(languageOf('auto', 'japanese', 'Europe/Istanbul')).toBe('en')
+  for (const unset of [undefined, '', 'Default (English)']) {
+    expect(languageOf('auto', unset, 'Europe/Istanbul')).toBe('tr')
+    expect(languageOf('auto', unset, 'America/New_York')).toBe('en')
+  }
 })
 
 test('cocoa level and bounds of the art', () => {
@@ -50,7 +65,7 @@ test('cocoa level and bounds of the art', () => {
   }
 })
 
-test('the chip beside the model, and its press', async ($, on) => {
+test('the chip beside the model, and its press', { options: { language: 'Türkçe' } }, async ($, on) => {
   engine(on, five(35))
   let said = ''
   on('ui.toast', (_, e) => {
@@ -65,7 +80,7 @@ test('the chip beside the model, and its press', async ($, on) => {
   await ui.unmount()
 })
 
-test('the terminal keeps its own modes', async ($, on) => {
+test('the terminal keeps its own modes', { options: { language: 'Türkçe' } }, async ($, on) => {
   engine(on, five(35))
   const ui = await $.ui.mount({ ...MODE, props: { modes: ['focus'] }, surface: 'terminal' })
   expect((await ui.find({ type: 'Text' }))?.text).toBe('engine focus,☕ %65 kaldı')
@@ -83,7 +98,7 @@ test('nothing is drawn without limit data, or without room', async ($, on) => {
 })
 
 for (const used of [5, 60, 90, 100]) {
-  test(`the pixel mug at ${used}% used, and its bubble under the pointer`, async ($, on) => {
+  test(`the pixel mug at ${used}% used, and its bubble under the pointer`, { options: { language: 'Türkçe' } }, async ($, on) => {
     engine(on, five(used))
     const ui = await $.ui.mount(BESIDE)
     expect(await ui.find({ key: 'mug' })).toBeDefined()
@@ -96,3 +111,15 @@ for (const used of [5, 60, 90, 100]) {
     await ui.unmount()
   })
 }
+
+test('the English mug', { options: { language: 'English' } }, async ($, on) => {
+  engine(on, five(35))
+  const ui = await $.ui.mount(BESIDE)
+  await ui.pointer({ type: 'enter', x: 1, y: 1, in: 'mug' })
+  expect((await ui.find({ type: 'Text', text: /limit/ }))?.text).toBe('65% of your limit left')
+  expect((await ui.find({ type: 'Text', text: /Refills/ }))?.text).toBe('Refills in 2 h 10 min')
+  await ui.unmount()
+  const terminal = await $.ui.mount({ ...MODE, surface: 'terminal' })
+  expect((await terminal.find({ type: 'Text' }))?.text).toBe('engine ☕ 65% left')
+  await terminal.unmount()
+})

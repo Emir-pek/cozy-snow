@@ -28,7 +28,7 @@
 - 💬 **Cozy messages.** Your messages sit in a warm cocoa-cream bubble with fresh snow on top. Claude's replies sit on a frosted card, in a serif font.
 - 🔥 **Optional sound.** Press the speaker icon in the session's title bar for soft wind, a crackling fire and a wind chime now and then. Short sounds play too: a sleigh-bell-like chime when Claude finishes, a soft knock when you send, a tiny crackle on each tool call. Click the empty snowy scene to play a bell note.
 - ☃ **Snow on the message box.** It piles up on the top edge. Move the pointer through it to roll a snowball, which stays where you leave it. Click to throw it, push it off either side of the box, or keep rolling until it gets too big and falls apart. Every few minutes a short storm scatters the snow.
-- ☕ **A cocoa mug for your usage limit.** It empties as the 5-hour limit is used, with a small level beside the model name. Point at the mug, or press the level, to see how much is left and when it refills (these texts are in Turkish).
+- ☕ **A cocoa mug for your usage limit.** It empties as the 5-hour limit is used, with a small level beside the model name. Point at the mug, or press the level, to see how much is left and when it refills, in English or Turkish. The language is picked for you, and the theme's **Cocoa mug language** option changes it.
 
 **In the terminal**
 
@@ -87,7 +87,7 @@ Want to tweak it? Snow density is `flakes(rand, 130)` and its two neighbors in `
 - **Masaüstü uygulamasında:** Sohbetin arkasında hafif piksel tarzında, hareketli bir karlı sahne var. Kar taneleri piksel kar tanesi şeklinde ve hepsi aynı boyutta. Ağaçlarda ve saçakta yavaşça yanıp sönen ışıklar var. Kırağı mavisi ve közün turuncusuyla renklendirilmiş bir tema, karlı mesaj balonları ve isteğe bağlı sesler (rüzgâr, çıtırdayan şömine) de var.
 - **Arada bir geçenler:** Birkaç dakikada bir bir geyikle yavrusu ormanın önünden yürüyor, yaklaşık beş dakikada bir de Noel Baba kızağıyla gökyüzünden geçiyor. Ses açıksa ara sıra uzaktan hafif bir "ho ho ho" duyuluyor.
 - **Mesaj kutusunda kar:** Kutunun üstünde kar birikiyor. Fareyi içinde gezdirince kar topu oluyor, bıraktığın yerde kalıyor. Tıklayınca fırlıyor, yanlardan aşağı itilebiliyor, aşırı büyürse dağılıp yığın oluyor. Birkaç dakikada bir kısa bir fırtına karı dağıtıyor.
-- **Kakao kupası:** 5 saatlik kullanım limitin azaldıkça boşalıyor. Üstüne gelince ne kadar kaldığını ve ne zaman yenileneceğini gösteriyor.
+- **Kakao kupası:** 5 saatlik kullanım limitin azaldıkça boşalıyor. Üstüne gelince ne kadar kaldığını ve ne zaman yenileneceğini Türkçe ya da İngilizce gösteriyor. Dil kendiliğinden seçiliyor, temanın **Cocoa mug language** ayarından değiştirebilirsin.
 - **Terminalde** (yukarıdaki ekran görüntüsündeki gibi): Yazı kutusunun üstünde, 3 satırlık bir şeritte yavaşça kar yağıyor. **Ctrl+X Ctrl+A** ile gizleyebilirsin.
 
 Kurmak için bir Claude Code terminal oturumunda şunu yaz:

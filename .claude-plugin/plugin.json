@@ -1,10 +1,19 @@
 {
   "name": "cozy-snow",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A cozy snowy-cabin theme for Claude Code: falling pixel snow, Christmas lights, a warm lit window, frost-and-ember colors, wind and a crackling fire, snow on the message box to roll into snowballs, a cocoa mug that shows your usage limit, plus a snow band in the terminal.",
   "author": { "name": "Emir-pek", "url": "https://github.com/Emir-pek" },
   "homepage": "https://github.com/Emir-pek/cozy-snow",
   "repository": "https://github.com/Emir-pek/cozy-snow",
   "license": "MIT",
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Cocoa mug language",
+      "description": "The language of the usage-limit texts. auto follows Claude's language setting, else Turkish in Turkey and English elsewhere.",
+      "options": ["auto", "English", "Türkçe"],
+      "default": "auto"
+    }
+  },
   "keywords": ["theme", "snow", "winter", "christmas", "cozy"]
 }

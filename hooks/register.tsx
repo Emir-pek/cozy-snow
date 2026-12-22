@@ -1,6 +1,6 @@
 import type { EngineInterface, Register, ThemeSetArgs, ThemeSound, ThemeStyle, Timer } from 'claude-code'
 
-import { leftText, limitOf, resetText } from './limit'
+import { languageOf, leftText, limitOf, resetText } from './limit'
 import type { Limit } from './limit'
 import { makeColors } from './make-colors.js'
 
@@ -593,7 +593,10 @@ const SNOW_DOWN = 6
 
 // ---------------------------------------------------------------- hooks
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+  let language = languageOf(options.language, undefined, timeZone)
+
   let isOverMug = false
   let refill: Timer | undefined
 
@@ -620,7 +623,7 @@ export const register: Register = on => {
       return next(e)
     }
     if (e.surface === 'terminal') {
-      const modes = [...e.props.modes, `☕ %${limit.left} kaldı`]
+      const modes = [...e.props.modes, language === 'en' ? `☕ ${limit.left}% left` : `☕ %${limit.left} kaldı`]
       return next({ ...e, props: { ...e.props, modes } })
     }
     if (e.surface !== 'desktop') {
@@ -632,7 +635,7 @@ export const register: Register = on => {
     const tell = async () => {
       const seen = await look($)
       if (seen.limit !== undefined) {
-        const lines = [leftText(seen.limit), resetText(seen.limit, seen.now)]
+        const lines = [leftText(seen.limit, language), resetText(seen.limit, seen.now, language)]
         $.ui.toast(lines.filter(l => l !== undefined).join(' · '))
       }
     }
@@ -640,7 +643,7 @@ export const register: Register = on => {
     return (
       <Box>
         {e.props.modes.length > 0 && <Text dimColor>{e.props.modes.join(' & ')} </Text>}
-        <Button key="cocoa" plain label={`Kakao kupası: ${leftText(limit)}`} onPress={tell}>
+        <Button key="cocoa" plain label={`${language === 'en' ? 'Cocoa mug' : 'Kakao kupası'}: ${leftText(limit, language)}`} onPress={tell}>
           <Text>☕ </Text>
           <Text color={limit.used >= 85 ? LOW : COCOA}>{'▰'.repeat(full)}</Text>
           <Text dimColor>{'▱'.repeat(BAR - full)}</Text>
@@ -683,6 +686,18 @@ export const register: Register = on => {
       $.ui.log(`cozy-snow: ${String(lastError)}`)
     }
 
+    // The mug speaks the language Claude is set to, where one is set.
+    try {
+      const row = (await $.config.list()).find(r => r.key === 'language')
+      const found = languageOf(options.language, row?.value, timeZone)
+      if (found !== language) {
+        language = found
+        $.ui.invalidate('ui.render')
+      }
+    } catch (error) {
+      $.ui.log(`cozy-snow: ${String(error)}`, { to: 'debug' })
+    }
+
     return next(e)
   })
 
@@ -718,7 +733,7 @@ export const register: Register = on => {
       return next(e)
     }
 
-    const reset = limit === undefined || seen === undefined ? undefined : resetText(limit, seen.now)
+    const reset = limit === undefined || seen === undefined ? undefined : resetText(limit, seen.now, language)
     const cell = limit === undefined ? 0 : 4
     const gutter = Math.ceil(maxColumns)
     const past = Math.max(2, gutter - cell)
@@ -742,7 +757,7 @@ export const register: Register = on => {
             borderStyle="round"
             backgroundColor="userMessageBackground"
           >
-            <Text wrap="truncate-end">{leftText(limit)}</Text>
+            <Text wrap="truncate-end">{leftText(limit, language)}</Text>
             {reset !== undefined && (
               <Text dimColor wrap="truncate-end">
                 {reset}
