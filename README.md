@@ -23,6 +23,7 @@
 - 🏔 **A live snowy scene** behind the conversation, drawn in a light pixel-art style: stepped mountains, a pine wood, a snowman in a red scarf, smoke rising from the chimney.
 - ❄ **Heavy, gentle snowfall.** Every flake is a small pixel snowflake, all the same size, falling in three layers at different speeds.
 - 🎄 **Christmas lights** in red, gold, green and blue on the pines and along the cabin's eaves. They twinkle slowly and never flash. Gold stars sit on top of the tallest trees.
+- 🦌 **Passers-by, now and then.** A deer and her fawn walk past the wood every few minutes, and Santa flies over with his sleigh about every five. With the sound on, a faint, far-off "ho ho ho" comes at random.
 - 🎨 **Frost-and-ember colors.** Frosty blue-gray surfaces, a warm hearth-orange accent, cranberry for errors, pine green for success and honey for warnings. Both light and dark mode are covered.
 - 💬 **Cozy messages.** Your messages sit in a warm cocoa-cream bubble with fresh snow on top. Claude's replies sit on a frosted card, in a serif font.
 - 🔥 **Optional sound.** Press the speaker icon in the session's title bar for soft wind, a crackling fire and a wind chime now and then. Short sounds play too: a sleigh-bell-like chime when Claude finishes, a soft knock when you send, a tiny crackle on each tool call. Click the empty snowy scene to play a bell note.
@@ -80,6 +81,7 @@ Want to tweak it? Snow density is `flakes(rand, 130)` and its two neighbors in `
 **Claude Code için sıcacık, karlı bir kulübe teması.** Çam ormanının kıyısında, penceresinden sıcak bir ışık sızan küçük bir kulübe. Ağaçlarda yanıp sönen yılbaşı ışıkları var ve sen çalışırken kar yağmaya devam ediyor.
 
 - **Masaüstü uygulamasında:** Sohbetin arkasında hafif piksel tarzında, hareketli bir karlı sahne var. Kar taneleri piksel kar tanesi şeklinde ve hepsi aynı boyutta. Ağaçlarda ve saçakta yavaşça yanıp sönen ışıklar var. Kırağı mavisi ve közün turuncusuyla renklendirilmiş bir tema, karlı mesaj balonları ve isteğe bağlı sesler (rüzgâr, çıtırdayan şömine) de var.
+- **Arada bir geçenler:** Birkaç dakikada bir bir geyikle yavrusu ormanın önünden yürüyor, yaklaşık beş dakikada bir de Noel Baba kızağıyla gökyüzünden geçiyor. Ses açıksa ara sıra uzaktan hafif bir "ho ho ho" duyuluyor.
 - **Terminalde** (yukarıdaki ekran görüntüsündeki gibi): Yazı kutusunun üstünde, 3 satırlık bir şeritte yavaşça kar yağıyor. **Ctrl+X Ctrl+A** ile gizleyebilirsin.
 
 Kurmak için bir Claude Code terminal oturumunda şunu yaz:

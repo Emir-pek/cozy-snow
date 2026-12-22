@@ -262,6 +262,66 @@ function treeLine(rand: () => number, base: number, hMin: number, hMax: number, 
   return `<path class="${cls}" d="${skyline(top, 6)}"/>`
 }
 
+// Passers-by: letter sprites, one path per letter, each letter a CSS class.
+function sprite(rows: readonly string[], p: number): string {
+  const paths: Record<string, string> = {}
+  rows.forEach((line, y) => {
+    for (const run of line.matchAll(/([a-z])\1*/g)) {
+      const c = run[1]!
+      paths[c] = (paths[c] ?? '') + row(run.index * p, y * p, run[0].length * p, p)
+    }
+  })
+  return Object.entries(paths).map(([c, d]) => `<path class="v-${c}" d="${d}"/>`).join('')
+}
+
+const DEER = [
+  '..........a..a.a',
+  '..........aa.aa.',
+  '...........aaa..',
+  '...........bbb..',
+  '...........bkbbn',
+  '...........bbbb.',
+  'w.........bbb...',
+  '.bbbbbbbbbbbb...',
+  '.bbbbbbbbbbbb...',
+  '.bbbbbbbbbbb....',
+  '.bbwwwwwwbbb....',
+]
+const LEGS_A = ['.l..l...l..l....', '.l..l...l..l....', '.l..l...l..l....', '.l..l...l..l....']
+const LEGS_B = ['..ll.....ll.....', '..ll.....ll.....', '..l.l...l.l.....', '.l..l...l..l....']
+const SLEIGH = [
+  '.......rr...........',
+  '......rrrr..........',
+  '....wrrrrr..........',
+  '......wwwww.........',
+  '......fffkf.........',
+  '......wwwww.........',
+  '..gg..wwww..........',
+  '.gggg.rwwrr.........',
+  '.ggggrrrrrrf.......y',
+  '.ggggkkykkk.......yy',
+  '.sssssssssssssssssy.',
+  '.ssssssssssssssssss.',
+  '..ssssssssssssssss..',
+  '....y....y....y.....',
+  'yyyyyyyyyyyyyyyyyyyy',
+]
+const DEER_DEF =
+  `<g id="deer">${sprite(DEER, 4)}<g transform="translate(0 44)"><g class="legA">${sprite(LEGS_A, 4)}</g><g class="legB">${sprite(LEGS_B, 4)}</g></g></g>`
+
+// Feet at the origin, facing left, the way they walk.
+const walker = (x: number, k: number) => `<use href="#deer" transform="translate(${x} ${-60 * k}) scale(${-k} ${k})"/>`
+const DEER_WALK = `<g transform="translate(0 852)"><g class="walk">${walker(80, 1.25)}${walker(190, 0.85)}</g></g>`
+
+const SANTA =
+  `<g transform="translate(0 130)"><g class="fly"><g class="bob">` +
+  `<path class="v-y tw1" d="${row(-24, 40, 4, 4)}${row(-60, 52, 4, 4)}${row(-100, 38, 4, 4)}"/>` +
+  `<path class="v-y tw2" d="${row(-42, 28, 4, 4)}${row(-80, 24, 4, 4)}${row(-124, 50, 4, 4)}"/>` +
+  `<path class="v-y" d="${row(76, 34, 210, 2)}"/>` +
+  `${sprite(SLEIGH, 4)}<use href="#deer" x="96"/><use href="#deer" x="168"/><use href="#deer" x="240"/>` +
+  `<path class="v-r" d="${row(300, 14, 8, 8)}"/>` +
+  `</g></g></g>`
+
 function buildScene(): string {
   const rand = seeded(1225)
   BULBS = {}
@@ -290,7 +350,11 @@ function buildScene(): string {
 .topstar{fill:#f5c542}
 .flk{fill:#ffffff;stroke:#8fa4ba;stroke-width:.5;stroke-opacity:.8}
 .far{opacity:.65}.mid{opacity:.85}.near{opacity:1}
+.v-a{fill:#6b4a33}.v-b{fill:#9a6b45}.v-l{fill:#6b4a33}.v-k{fill:#2b2b33}.v-n{fill:#2b2b33}.v-w{fill:#fbfdff}
+.v-r{fill:#d23b3b}.v-f{fill:#f0c3a0}.v-g{fill:#8a6a3f}.v-s{fill:#8f2433}.v-y{fill:#e7b03c}
+.legB{opacity:0}.walk{transform:translate(560px,0)}.fly{transform:translate(-400px,0)}
 @media (prefers-color-scheme: dark){
+.v-a{fill:#a5815f}.v-b{fill:#7d5638}.v-l{fill:#5c3f2b}.v-w{fill:#d5deea}
 .sky0{stop-color:#0b111c}.sky1{stop-color:#1d2a3d}
 .moon{fill:#f6ecd0;opacity:1}.glow0{stop-color:#f6ecd0;stop-opacity:.28}
 .star{opacity:.8}
@@ -323,6 +387,15 @@ function buildScene(): string {
 .T1{animation:bulb 4.1s ease-in-out infinite alternate-reverse}
 .T2{animation:bulb 5s ease-in-out -2s infinite alternate}
 @keyframes bulb{from{opacity:1}to{opacity:.45}}
+.legA{animation:legs 1s steps(1) infinite}
+.legB{animation:legs 1s steps(1) -.5s infinite}
+@keyframes legs{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+.walk{animation:walk 200s linear 15s infinite both}
+@keyframes walk{0%{transform:translate(1640px,0)}24%{transform:translate(-240px,0)}100%{transform:translate(-240px,0)}}
+.fly{animation:fly 290s linear 75s infinite both}
+@keyframes fly{0%{transform:translate(-400px,20px)}4%{transform:translate(600px,-20px)}8%{transform:translate(1760px,-70px)}100%{transform:translate(1760px,-70px)}}
+.bob{animation:bob 2.6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translate(0,-5px)}to{transform:translate(0,5px)}}
 .hearth{animation:hearth 4s ease-in-out infinite alternate}
 @keyframes hearth{from{opacity:.8}to{opacity:1}}
 .puff{animation:puff 10s ease-out infinite}
@@ -339,8 +412,10 @@ function buildScene(): string {
 
   const woods = treeLine(rand, 735, 40, 80, 'trees1') + treeLine(rand, 770, 60, 110, 'trees2')
 
+  // The deer walk between the two snow banks, so the front one hides their hooves.
   const ground =
     `<path class="snowB" d="${skyline(x => 798 + 16 * Math.sin(x / 260 + 0.6), 8)}"/>` +
+    DEER_WALK +
     `<path class="snowA" d="${skyline(x => 862 + 18 * Math.sin(x / 300 + 1.3), 8)}"/>`
 
   const bigPines = pine(90, 906, 300, 0, true) + pine(216, 882, 210, 2) + pine(1544, 900, 270, 1, true) + pine(1050, 870, 150, 3)
@@ -401,11 +476,13 @@ function buildScene(): string {
     `<radialGradient id="mg"><stop offset="0" class="glow0"/><stop offset="1" class="glow1"/></radialGradient>` +
     `<radialGradient id="wg"><stop offset="0" class="wglow0"/><stop offset="1" class="wglow1"/></radialGradient>` +
     `<path id="f" d="${flakeSprite(1.4)}"/>` +
+    DEER_DEF +
     `</defs>` +
     `<rect width="1600" height="1000" fill="url(#sky)"/>` +
     stars(rand, 70) +
     `<circle cx="270" cy="170" r="170" fill="url(#mg)"/>` +
     `<path class="moon" d="${pxDisc(270, 170, 44, 6)}"/>` +
+    SANTA +
     layer('sway1', 'fall1', 'far', far) +
     mountains +
     woods +
@@ -436,6 +513,9 @@ const SOUND: ThemeSound = {
       { wave: 'crackle', scatter: 2.5, gain: 0.09, attack: 0.002, release: 0.07, filter: { type: 'highpass', hz: 1400 } },
       // A wind chime on the porch, now and then.
       { wave: 'bell', notes: ['E6', 'G6', 'B6', 'D7', 'A6'], scatter: 0.05, gain: 0.035, attack: 0.005, release: 3, pan: 0.4 },
+      // A far-off ho-ho-ho: one low note pulsed by the tremolo. 0.02 is the rarest
+      // scatter allowed, so the rests (0) make it rarer: about once in four minutes.
+      { wave: 'saw', notes: ['A2', 0, 0, 0, 0], scatter: 0.02, gain: 0.16, attack: 0.04, release: 2.2, glide: -3, filter: { type: 'bandpass', hz: 520 }, tremolo: { hz: 3, depth: 1 } },
     ],
   },
   cues: {
