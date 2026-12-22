@@ -27,6 +27,8 @@
 - 🎨 **Frost-and-ember colors.** Frosty blue-gray surfaces, a warm hearth-orange accent, cranberry for errors, pine green for success and honey for warnings. Both light and dark mode are covered.
 - 💬 **Cozy messages.** Your messages sit in a warm cocoa-cream bubble with fresh snow on top. Claude's replies sit on a frosted card, in a serif font.
 - 🔥 **Optional sound.** Press the speaker icon in the session's title bar for soft wind, a crackling fire and a wind chime now and then. Short sounds play too: a sleigh-bell-like chime when Claude finishes, a soft knock when you send, a tiny crackle on each tool call. Click the empty snowy scene to play a bell note.
+- ☃ **Snow on the message box.** It piles up on the top edge. Move the pointer through it to roll a snowball, which stays where you leave it. Click to throw it, push it off either side of the box, or keep rolling until it gets too big and falls apart. Every few minutes a short storm scatters the snow.
+- ☕ **A cocoa mug for your usage limit.** It empties as the 5-hour limit is used, with a small level beside the model name. Point at the mug, or press the level, to see how much is left and when it refills (these texts are in Turkish).
 
 **In the terminal**
 
@@ -71,6 +73,8 @@ Cozy Snow is a Claude Code mod: a hooks module with no dependencies.
 | --- | --- |
 | `hooks/register.tsx` | Sets the colors, message styles and sound with `$.theme.set`, and draws the snowy scene as an animated SVG for the `Backdrop`. It also places the terminal band above the prompt. |
 | `hooks/snow-band.tsx` | The terminal snow band: a small surface module with its own frame timer. |
+| `hooks/snow-drift.tsx`, `hooks/snow-pile.ts` | The snow on the message box: the drawing and pointer, and the physics of the pile, the balls and the storm. |
+| `hooks/mug.tsx`, `hooks/mug-art.ts`, `hooks/limit.ts` | The cocoa mug: the drawing, its pixels, and the limit's figures and texts. |
 | `hooks/make-colors.js` | The helper that turns a few anchor colors into a full palette for the desktop app. |
 | `assets/` | Screenshots and still previews of the scene for this README. |
 
@@ -82,6 +86,8 @@ Want to tweak it? Snow density is `flakes(rand, 130)` and its two neighbors in `
 
 - **Masaüstü uygulamasında:** Sohbetin arkasında hafif piksel tarzında, hareketli bir karlı sahne var. Kar taneleri piksel kar tanesi şeklinde ve hepsi aynı boyutta. Ağaçlarda ve saçakta yavaşça yanıp sönen ışıklar var. Kırağı mavisi ve közün turuncusuyla renklendirilmiş bir tema, karlı mesaj balonları ve isteğe bağlı sesler (rüzgâr, çıtırdayan şömine) de var.
 - **Arada bir geçenler:** Birkaç dakikada bir bir geyikle yavrusu ormanın önünden yürüyor, yaklaşık beş dakikada bir de Noel Baba kızağıyla gökyüzünden geçiyor. Ses açıksa ara sıra uzaktan hafif bir "ho ho ho" duyuluyor.
+- **Mesaj kutusunda kar:** Kutunun üstünde kar birikiyor. Fareyi içinde gezdirince kar topu oluyor, bıraktığın yerde kalıyor. Tıklayınca fırlıyor, yanlardan aşağı itilebiliyor, aşırı büyürse dağılıp yığın oluyor. Birkaç dakikada bir kısa bir fırtına karı dağıtıyor.
+- **Kakao kupası:** 5 saatlik kullanım limitin azaldıkça boşalıyor. Üstüne gelince ne kadar kaldığını ve ne zaman yenileneceğini gösteriyor.
 - **Terminalde** (yukarıdaki ekran görüntüsündeki gibi): Yazı kutusunun üstünde, 3 satırlık bir şeritte yavaşça kar yağıyor. **Ctrl+X Ctrl+A** ile gizleyebilirsin.
 
 Kurmak için bir Claude Code terminal oturumunda şunu yaz:

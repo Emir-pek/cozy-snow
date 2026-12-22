@@ -1,5 +1,7 @@
-import type { Register, ThemeSetArgs, ThemeSound, ThemeStyle } from 'claude-code'
+import type { EngineInterface, Register, ThemeSetArgs, ThemeSound, ThemeStyle, Timer } from 'claude-code'
 
+import { leftText, limitOf, resetText } from './limit'
+import type { Limit } from './limit'
 import { makeColors } from './make-colors.js'
 
 // Cozy Snow: a little cabin at the edge of a pine wood, its window lit warm,
@@ -572,9 +574,91 @@ const BACKDROP = { scene: 'snowy-cabin', glass: { blur: 0, opacity: 0.82 } } as 
 const FULL: ThemeSetArgs = { colors: theme, backdrop: BACKDROP, sound: SOUND, style: STYLE }
 const PLAIN: ThemeSetArgs = { colors: theme, backdrop: BACKDROP }
 
+// ---------------------------------------------------------------- cocoa mug
+
+// The mug empties as the 5-hour Claude limit is used.
+const COCOA = '#b07a56'
+const LOW = '#d0606c'
+const BAR = 5
+
+async function look($: EngineInterface): Promise<{ limit: Limit | undefined; now: number }> {
+  const [{ rateLimits }, now] = await Promise.all([$.session.usage(), $.clock.now()])
+  return { limit: limitOf(rateLimits, now), now }
+}
+
+// Where the snow floats, in cells: above and below the message box's top edge,
+// and out to its right, so a ball can fall past either side.
+const SNOW_UP = 6
+const SNOW_DOWN = 6
+
 // ---------------------------------------------------------------- hooks
 
 export const register: Register = on => {
+  let isOverMug = false
+  let refill: Timer | undefined
+
+  // Claude reported new figures: draw again, and once more when the limit refills.
+  on('session.measure', async ($, e, next) => {
+    if (e.changed.includes('rateLimits')) {
+      $.ui.invalidate('ui.render')
+      const now = await $.clock.now()
+      const limit = limitOf(e.rateLimits, now)
+      refill?.cancel()
+      refill = undefined
+      if (limit?.resetsAt !== undefined && limit.resetsAt > now) {
+        refill = $.clock.after(limit.resetsAt - now + 1000, () => $.ui.invalidate('ui.render'))
+      }
+    }
+    return next(e)
+  })
+
+  // Just left of the model and usage. The desktop allows one line of text and
+  // buttons here, no drawing, so the cup is a small one with a level beside it.
+  on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
+    const { limit } = await look($)
+    if (limit === undefined) {
+      return next(e)
+    }
+    if (e.surface === 'terminal') {
+      const modes = [...e.props.modes, `☕ %${limit.left} kaldı`]
+      return next({ ...e, props: { ...e.props, modes } })
+    }
+    if (e.surface !== 'desktop') {
+      return next(e)
+    }
+
+    const { Box, Button, Text } = $.ui.resolve(e)
+    const full = limit.left === 0 ? 0 : Math.max(1, Math.round((limit.left / 100) * BAR))
+    const tell = async () => {
+      const seen = await look($)
+      if (seen.limit !== undefined) {
+        const lines = [leftText(seen.limit), resetText(seen.limit, seen.now)]
+        $.ui.toast(lines.filter(l => l !== undefined).join(' · '))
+      }
+    }
+
+    return (
+      <Box>
+        {e.props.modes.length > 0 && <Text dimColor>{e.props.modes.join(' & ')} </Text>}
+        <Button key="cocoa" plain label={`Kakao kupası: ${leftText(limit)}`} onPress={tell}>
+          <Text>☕ </Text>
+          <Text color={limit.used >= 85 ? LOW : COCOA}>{'▰'.repeat(full)}</Text>
+          <Text dimColor>{'▱'.repeat(BAR - full)}</Text>
+        </Button>
+      </Box>
+    )
+  })
+
+  on('ui.message', { element: 'mug' }, ($, e, next) => {
+    const data = e.data as { isOver?: unknown } | null
+    const over = data?.isOver === true
+    if (over !== isOverMug) {
+      isOverMug = over
+      $.ui.invalidate('ui.render')
+    }
+    return next(e)
+  })
+
   on('session.start', async ($, e, next) => {
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
     if (unpainted !== undefined) {
@@ -610,6 +694,65 @@ export const register: Register = on => {
     const { Client } = $.ui.resolve(e)
     const rows = Math.min(3, e.props.maxRows)
     return <Client key="snowfall" module="./snow-band.tsx" props={{ rows }} width="100%" height={rows} />
+  })
+
+  // The desktop's cell beside the message box: the pixel mug, where the gutter
+  // has room for it, and what floats from the cell. That is the mug's bubble and
+  // the snow on the box, which takes no room and draws with no mug too.
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+    if (e.surface !== 'desktop') {
+      return next(e)
+    }
+    const { Box, Client, Text } = $.ui.resolve(e)
+    const { maxColumns, floatRows, floatColumns } = e.props
+
+    let seen: Awaited<ReturnType<typeof look>> | undefined
+    try {
+      seen = maxColumns >= 4 ? await look($) : undefined
+    } catch (error) {
+      $.ui.log(`cozy-snow: ${String(error)}`)
+    }
+    const limit = seen?.limit
+    const isSnowy = floatRows >= SNOW_UP && floatColumns >= 24
+    if (limit === undefined && !isSnowy) {
+      return next(e)
+    }
+
+    const reset = limit === undefined || seen === undefined ? undefined : resetText(limit, seen.now)
+    const cell = limit === undefined ? 0 : 4
+    const gutter = Math.ceil(maxColumns)
+    const past = Math.max(2, gutter - cell)
+    const columns = Math.floor(floatColumns) + past
+    const rows = SNOW_UP + SNOW_DOWN
+    const drift = { ledge: SNOW_UP, width: Math.max(20, Math.floor(floatColumns) - 2 * gutter - 2), right: past + cell }
+
+    return (
+      <Box width={cell} height={cell === 0 ? 0 : 2}>
+        {isSnowy && (
+          <Box position="absolute" anchor="above" right={-past} bottom={-SNOW_DOWN} width={columns} height={rows}>
+            <Client key="drift" module="./snow-drift.tsx" props={drift} width={columns} height={rows} />
+          </Box>
+        )}
+        {limit !== undefined && isOverMug && floatRows >= 4 && (
+          <Box
+            position="absolute"
+            anchor="above"
+            right={0}
+            flexDirection="column"
+            borderStyle="round"
+            backgroundColor="userMessageBackground"
+          >
+            <Text wrap="truncate-end">{leftText(limit)}</Text>
+            {reset !== undefined && (
+              <Text dimColor wrap="truncate-end">
+                {reset}
+              </Text>
+            )}
+          </Box>
+        )}
+        {limit !== undefined && <Client key="mug" module="./mug.tsx" props={{ used: limit.used }} width={4} height={2} />}
+      </Box>
+    )
   })
 
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
